@@ -2,12 +2,29 @@
 // Files live in public/sounds/. Browsers only allow audio after a user gesture,
 // so the audio context is created lazily on the first click / key press.
 
+import { CONFIG } from './config';
+
+/** Typing sounds in public/sounds/keys/ (made by scripts/generate-key-sounds.py). */
+export const KEY_SOUNDS = ['thock', 'clicky', 'typewriter', 'laptop', 'creamy', 'tactile'] as const;
+export type KeySound = (typeof KEY_SOUNDS)[number];
+const KEY_PREF = 'portfolio-key-sound';
+const isKeySound = (v: unknown): v is KeySound => KEY_SOUNDS.includes(v as KeySound);
+
+// A choice made in Terminal (`keyboard <name>`) or the Sound Lab wins over config.ts.
+let keySound: KeySound = CONFIG.keySound;
+try {
+  const saved = localStorage.getItem(KEY_PREF);
+  if (isKeySound(saved)) keySound = saved;
+} catch { /* storage blocked */ }
+
+const keyFile = (name: KeySound): string => `sounds/keys/${name}.wav`;
+
 const FILES = {
   click: 'sounds/click.wav', // selecting a screen, links, buttons
   tick: 'sounds/tick.wav',   // smaller UI elements (dock icons, window buttons)
-  key: 'sounds/key.wav',     // keyboard typing
+  key: keyFile(keySound),    // keyboard typing
   bounce: 'sounds/bounce.wav',
-} as const;
+};
 export type SoundName = keyof typeof FILES;
 
 const VOLUME = 0.55;
@@ -19,14 +36,14 @@ const buffers: Partial<Record<SoundName, AudioBuffer>> = {};
 let muted = false;
 try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch { /* storage blocked */ }
 
+const download = (file: string): Promise<ArrayBuffer | null> =>
+  fetch(`${import.meta.env.BASE_URL}${file}`)
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+    .catch((err: unknown): ArrayBuffer | null => { console.warn(`Couldn't load sound "${file}"`, err); return null; });
+
 // Download the files straight away (no audio context needed for that), decode later.
 const raw = Object.fromEntries(
-  (Object.entries(FILES) as [SoundName, string][]).map(([name, file]) => [
-    name,
-    fetch(`${import.meta.env.BASE_URL}${file}`)
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
-      .catch((err: unknown): ArrayBuffer | null => { console.warn(`Couldn't load sound "${file}"`, err); return null; }),
-  ]),
+  (Object.entries(FILES) as [SoundName, string][]).map(([name, file]) => [name, download(file)]),
 ) as Record<SoundName, Promise<ArrayBuffer | null>>;
 
 type AudioContextCtor = typeof AudioContext;
@@ -66,6 +83,23 @@ export function playSound(name: SoundName = 'click', volume = 1): void {
     src.connect(g).connect(gain);
   }
   src.start();
+}
+
+export const getKeySound = (): KeySound => keySound;
+
+/** Switch the typing sound (remembered in this browser). */
+export function setKeySound(name: KeySound): void {
+  keySound = name;
+  try { localStorage.setItem(KEY_PREF, name); } catch { /* storage blocked */ }
+  raw.key = download(keyFile(name));
+  delete buffers.key;
+  const c = ctx;
+  if (c) {
+    raw.key
+      .then((data) => (data ? c.decodeAudioData(data) : null))
+      .then((buf) => { if (buf && keySound === name) buffers.key = buf; })
+      .catch((err: unknown) => console.warn(`Couldn't decode key sound "${name}"`, err));
+  }
 }
 
 export const isMuted = (): boolean => muted;

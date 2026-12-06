@@ -1,7 +1,7 @@
 // Terminal: a zsh-looking shell over the same virtual file system as Finder.
 // Real typing (with key sounds), history (↑/↓), Tab completion, Ctrl+C / Ctrl+L,
 // and a handful of commands. Unknown commands get zsh's error plus a suggestion.
-import { playSound } from '../sound';
+import { playSound, KEY_SOUNDS, getKeySound, setKeySound, type KeySound } from '../sound';
 import { esc } from '../html';
 import { emit } from '../events';
 import { PROFILE, CONTACT, ABOUT, EXPERIENCE, PROJECTS } from '../content';
@@ -186,6 +186,26 @@ const COMMANDS: Record<string, Command> = {
   resume: {
     help: 'download my CV',
     run(_a, sh) { sh.print(`Opening ${link(CONTACT.cv, 'cv.pdf')} …`); window.open(CONTACT.cv, '_blank', 'noopener'); },
+  },
+  keyboard: {
+    help: 'change the typing sound (keyboard clicky)',
+    run(args, sh) {
+      const pick = args[0]?.toLowerCase();
+      if (!pick) {
+        sh.print([
+          bold('Typing sounds'),
+          ...KEY_SOUNDS.map((k) => `  ${k === getKeySound() ? '<span class="t-ok">●</span>' : ' '} ${k}`),
+          dim('Usage: keyboard &lt;name&gt;'),
+        ].join('\n'));
+        return;
+      }
+      if (!KEY_SOUNDS.includes(pick as KeySound)) {
+        sh.print(err(`keyboard: unknown sound: ${esc(pick)}`) + `\n${dim(`Try one of: ${KEY_SOUNDS.join(', ')}`)}`);
+        return;
+      }
+      setKeySound(pick as KeySound);
+      sh.print(`Typing sound set to ${bold(pick)}. Type away.`);
+    },
   },
   echo: { help: 'print text', run(args, sh) { sh.print(esc(args.join(' '))); } },
   date: { help: 'current date and time', run(_a, sh) { sh.print(new Date().toString().replace(/ GMT.*/, '')); } },

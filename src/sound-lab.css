@@ -1,0 +1,56 @@
+/* Sound Lab — a small dev page, styled like the portfolio's dark apps. */
+:root {
+  color-scheme: dark;
+  --bg: #141416;
+  --card: #1E1E20;
+  --line: #2E2E32;
+  --text: #EDEDEF;
+  --muted: #9A9AA0;
+  --accent: #0A84FF;
+  --ok: #30D158;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; }
+.lab { max-width: 960px; margin: 0 auto; padding: 40px 16px 64px; }
+h1 { margin: 0; font-size: 32px; letter-spacing: -.02em; }
+header p { margin: 6px 0 28px; color: var(--muted); }
+h2 { margin: 0 0 8px; font-size: 17px; }
+code, pre { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+code { color: #FFB86B; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card {
+  padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+  cursor: pointer; outline: none; transition: border-color .15s, transform .15s;
+}
+.card:hover { border-color: #44444A; }
+.card.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card h3 { margin: 0; font: 600 18px "IBM Plex Mono", monospace; }
+.card p { margin: 6px 0 14px; color: var(--muted); font-size: 14px; }
+.badge { display: none; padding: 2px 8px; border-radius: 999px; background: rgba(48, 209, 88, .15); color: var(--ok); font-size: 12px; font-weight: 600; }
+.card.active .badge { display: inline-block; }
+.card-actions { display: flex; gap: 8px; }
+button {
+  padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #2A2A2D;
+  color: var(--text); font: 500 13px Inter, system-ui, sans-serif; cursor: pointer;
+}
+button:hover { background: #343438; }
+button.primary { background: var(--accent); border-color: var(--accent); }
+button.primary:hover { background: #2B95FF; }
+
+.try { margin-top: 28px; }
+.try > label { display: block; margin-bottom: 8px; color: var(--muted); }
+.try b { color: var(--text); font-family: "IBM Plex Mono", monospace; }
+textarea {
+  width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+  color: var(--text); font: 15px/1.6 "IBM Plex Mono", monospace; resize: vertical; outline: none;
+}
+textarea:focus { border-color: var(--accent); }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.vol { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.hint { color: var(--ok); font-size: 14px; }
+
+.apply { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+.apply p { color: var(--muted); font-size: 14px; }
+pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); overflow-x: auto; }

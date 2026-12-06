@@ -11,6 +11,10 @@ export const CONFIG = {
     Screen_Laptop: { element: '#scr-laptop', width: 1024, height: 665, hint: 'Say hi' },
   },
 
+  // Typing sound: thock | clicky | typewriter | laptop | creamy | tactile.
+  // Listen to them at /sound-lab.html while `npm run dev` is running.
+  keySound: 'thock' as 'thock' | 'clicky' | 'typewriter' | 'laptop' | 'creamy' | 'tactile',
+
   // Which screen the Enter key opens from the wide shot.
   enterOpens: 'Screen_Monitor',
 

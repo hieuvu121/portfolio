@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound Lab</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap">
+</head>
+<body>
+  <!-- Dev tool: listen to the typing sounds and pick one. Open /sound-lab.html while `npm run dev` runs. -->
+  <main class="lab">
+    <header>
+      <h1>Sound Lab</h1>
+      <p>Nghe và chọn tiếng gõ phím cho portfolio. Bấm một thẻ để nghe, rồi gõ thử vào ô bên dưới.</p>
+    </header>
+
+    <section class="cards" id="cards"></section>
+
+    <section class="try">
+      <label for="pad">Gõ thử với <b id="current-name"></b></label>
+      <textarea id="pad" rows="3" placeholder="Gõ gì đó ở đây…" spellcheck="false"></textarea>
+      <div class="row">
+        <label class="vol">Âm lượng <input id="volume" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+        <span class="hint" id="status"></span>
+      </div>
+    </section>
+
+    <section class="apply">
+      <h2>Đang dùng trong app: <code id="in-app"></code></h2>
+      <p>Nút <b>Dùng trong app</b> lưu lựa chọn trong trình duyệt này (mở lại portfolio là nghe thấy ngay). Muốn mọi người truy cập đều nghe kiểu này thì đặt trong <code>src/config.ts</code>:</p>
+      <pre id="snippet"></pre>
+    </section>
+  </main>
+  <script type="module" src="/src/sound-lab.ts"></script>
+</body>
+</html>
