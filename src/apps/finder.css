@@ -123,5 +123,5 @@
 .dicon.sel .dicon-name { background: #0A64D6; text-shadow: none; }
 
 /* dock icons drawn as SVG */
-.dfinder, .dterm, .dock i.dyn { overflow: hidden; background: #F5F5F7; }
-.dfinder svg, .dterm svg, .dock i.dyn svg { display: block; width: 100%; height: 100%; }
+.dfinder, .dterm, .dactivity, .dock i.dyn { overflow: hidden; background: #F5F5F7; }
+.dfinder svg, .dterm svg, .dactivity svg, .dock i.dyn svg { display: block; width: 100%; height: 100%; }

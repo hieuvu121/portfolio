@@ -4,7 +4,7 @@ import { playSound } from '../sound';
 import { esc } from '../html';
 import { emit } from '../events';
 import { HOME, resolve, pathLabel, kindOf, sizeOf, type FsNode, type FsPath } from '../fs';
-import { iconFor, finderDockIcon, terminalDockIcon } from '../icons';
+import { iconFor, finderDockIcon, terminalDockIcon, activityDockIcon } from '../icons';
 import { renderFile } from '../markdown';
 import { makeWindow, type Rect } from './window';
 import './finder.css';
@@ -252,6 +252,8 @@ export function initDesktop(): void {
   if (dockIcon) dockIcon.innerHTML = finderDockIcon;
   const termIcon = document.querySelector<HTMLElement>(`#${SCREEN} .dterm`);
   if (termIcon) termIcon.innerHTML = terminalDockIcon;
+  const activityIcon = document.querySelector<HTMLElement>(`#${SCREEN} .dactivity`);
+  if (activityIcon) activityIcon.innerHTML = activityDockIcon;
   const desk = document.querySelector<HTMLElement>(`#${SCREEN} .desktop`);
   if (!desk) return;
   desk.innerHTML = HOME.children.map((c) => `

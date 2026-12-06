@@ -66,3 +66,11 @@ export const terminalDockIcon = `
     <path d="M9 19l6 5-6 5" fill="none" stroke="#E8E8EC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M18 31h11" stroke="#E8E8EC" stroke-width="2.6" stroke-linecap="round"/>
   </svg>`;
+
+/** Dock icon for Activity Monitor: a dark monitor with a green load graph. */
+export const activityDockIcon = `
+  <svg viewBox="0 0 46 46" aria-hidden="true">
+    <rect width="46" height="46" fill="#1C1C1E"/>
+    <path d="M6 12h34M6 20h34M6 28h34M6 36h34" stroke="#2E3A2F" stroke-width="1"/>
+    <path d="M5 33l6-3 4 4 5-12 5 7 4-15 4 10 4-4 4 6" fill="none" stroke="#32D74B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;

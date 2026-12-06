@@ -5,6 +5,7 @@ import { playSound } from './sound';
 import { buildContacts } from './apps/contacts';
 import { buildFinder, buildEditor } from './apps/finder';
 import { buildTerminal } from './apps/terminal';
+import { buildActivity } from './apps/activity';
 import { editorDockIcon } from './icons';
 import type { Rect } from './apps/window';
 import './events';
@@ -38,6 +39,11 @@ const APPS: Record<string, AppSpec> = {
     name: 'Terminal',
     build: buildTerminal,
     rects: { 'scr-monitor': { left: 200, top: 96, width: 720, height: 450 } },
+  },
+  activity: {
+    name: 'Activity Monitor',
+    build: buildActivity,
+    rects: { 'scr-monitor': { left: 110, top: 44, width: 900, height: 590 } },
   },
   editor: {
     name: 'TextEdit',
