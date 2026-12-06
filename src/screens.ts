@@ -1,5 +1,5 @@
 // Behaviour of the HTML shown on the two screens.
-import { playSound, isMuted, setMuted } from './sound.js';
+import { playSound, isMuted, setMuted } from './sound';
 
 export function initScreens() {
   // Small clicks for the rest of the on-screen UI. Dock apps and window buttons get
@@ -9,8 +9,9 @@ export function initScreens() {
   });
 
   // Sound on / off (remembered between visits).
-  const mute = document.querySelector('#mute');
-  const showMute = () => {
+  const mute = document.querySelector<HTMLButtonElement>('#mute');
+  const showMute = (): void => {
+    if (!mute) return;
     mute.setAttribute('aria-pressed', String(isMuted()));
     mute.title = isMuted() ? 'Sound off — click to turn on' : 'Sound on — click to mute';
   };

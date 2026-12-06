@@ -3,13 +3,39 @@
 
 const BASE = import.meta.env.BASE_URL;
 
-export const PROFILE = {
+export interface Profile { name: string; title: string; photo: string }
+export interface Contact {
+  email: string; phone: string; linkedin: string; github: string;
+  cv: string; location: string; status: string;
+}
+export interface Award { name: string; date: string; text: string; stack: string[]; repo: string }
+export interface About {
+  intro: string;
+  education: { school: string; degree: string; period: string; location: string; notes: string[] };
+  skills: Record<string, string[]>;
+  awards: Award[];
+}
+/** Fields shared by every Experience and Project entry. */
+interface EntryBase {
+  id: string;
+  period: string;
+  stack: string[];
+  about: string;
+  why: string;
+  did: string[];
+  results: string[];
+  learned: string;
+}
+export interface ExperienceEntry extends EntryBase { org: string; role: string; location: string }
+export interface ProjectEntry extends EntryBase { name: string; repo: string; live: string }
+
+export const PROFILE: Profile = {
   name: 'Harry Vu',
   title: 'Software Engineer',
   photo: '',        // e.g. `${BASE}photo.jpg` (put the file in public/)
 };
 
-export const CONTACT = {
+export const CONTACT: Contact = {
   email: 'harryvu1211@gmail.com',
   phone: '',
   linkedin: 'https://www.linkedin.com/in/harry-vu-a6678334a',
@@ -25,7 +51,7 @@ export const NOTES = {
   hello: '',        // TODO: your story, in your own voice
 };
 
-export const ABOUT = {
+export const ABOUT: About = {
   intro: '',        // TODO: 2–3 sentences in your own voice
   education: {
     school: 'University of Wollongong',
@@ -59,7 +85,7 @@ export const ABOUT = {
  *   learned  – what you learned (TODO: not in the CV)
  */
 
-export const EXPERIENCE = [
+export const EXPERIENCE: ExperienceEntry[] = [
   {
     id: 'ipserlab',
     org: 'IpserLab',
@@ -96,7 +122,7 @@ export const EXPERIENCE = [
   },
 ];
 
-export const PROJECTS = [
+export const PROJECTS: ProjectEntry[] = [
   {
     id: 'expense',
     name: 'Shared Expense Management',

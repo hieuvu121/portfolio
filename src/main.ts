@@ -3,16 +3,20 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { CONFIG } from './config.js';
-import { initScreens } from './screens.js';
-import { initWindows } from './windows.js';
-import { initShowcase } from './showcase.js';
-import { playSound } from './sound.js';
-import { createEffects } from './effects.js';
-import { initNotes } from './notes.js';
+import { CONFIG } from './config';
+import { initScreens } from './screens';
+import { initWindows } from './windows';
+import { initShowcase } from './showcase';
+import { playSound } from './sound';
+import { createEffects } from './effects';
+import { initNotes } from './notes';
+import { must } from './html';
+import type { Effects } from './effects';
+import type { ScreenInfo, ScreenMap } from './types';
+import './events';
 import './style.css';
 
-const $ = (s) => document.querySelector(s);
+const $ = <T extends HTMLElement = HTMLElement>(s: string): T => must<T>(s);
 const app = $('#app');
 const promptEl = $('#prompt');
 const promptText = $('#prompt-text');
@@ -26,7 +30,7 @@ const hour = new Date().getHours();
 const night = forced ? forced === 'night' : hour >= 19 || hour < 6;
 app.classList.toggle('night', night);
 
-function showError(message, err) {
+function showError(message: string, err?: unknown): void {
   promptText.textContent = message;
   promptEl.classList.add('error');
   $('#cursor')?.remove();
@@ -39,15 +43,23 @@ initWindows();
 initNotes();
 start();
 
-function start() {
+interface Tween {
+  t: number;
+  to: 'wide' | 'zoomed';
+  dur: number;
+  fromP: THREE.Vector3;
+  fromL: THREE.Vector3;
+}
+
+function start(): void {
   /* ------------------------------------------------------------------ renderers
    * Two layers: the CSS3D layer (real HTML screens) sits underneath, the WebGL
    * canvas sits on top. Each screen in the model is drawn as a transparent
    * "hole", so the HTML shows through exactly there, and anything in front of
    * a screen still covers it. */
-  let renderer;
+  let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha: true });
+    renderer = new THREE.WebGLRenderer({ canvas: $<HTMLCanvasElement>('#gl'), antialias: true, alpha: true });
   } catch (err) {
     showError('This browser has WebGL turned off, so the 3D scene cannot be shown.', err);
     return;
@@ -95,21 +107,21 @@ function start() {
   scene.add(key, key.target, fill, fill.target);
 
   /* ------------------------------------------------------------------ state */
-  const screens = {};               // name -> { el, worldW, worldH, centre, normal, device, hint }
+  const screens: ScreenMap = {};
   const wideTarget = new THREE.Vector3();
   let wideRadius = 1.4;
   let ready = false;
-  let state = 'wide';               // 'wide' | 'zoomed'
-  let current = null;               // the screen we are zoomed into
-  let tween = null;
+  let state: 'wide' | 'zoomed' = 'wide';
+  let current: ScreenInfo | null = null;  // the screen we are zoomed into
+  let tween: Tween | null = null;
   let dirty = true;
-  let effects = null;
+  let effects: Effects | null = null;
   let W = 1;
   let H = 1;
   const look = new THREE.Vector3();
   const sway = { x: 0, y: 0, tx: 0, ty: 0 };
   const UP = new THREE.Vector3(0, 1, 0);
-  const wideDir = new THREE.Vector3(...CONFIG.camera.direction).normalize();
+  const wideDir = new THREE.Vector3().fromArray(CONFIG.camera.direction).normalize();
   const wideRight = new THREE.Vector3().crossVectors(wideDir.clone().negate(), UP).normalize();
 
   /* ------------------------------------------------------------------ model */
@@ -127,12 +139,12 @@ function start() {
     (err) => showError(`Couldn't load the 3D scene (${CONFIG.modelUrl}).`, err),
   );
 
-  function onModel(root) {
+  function onModel(root: THREE.Object3D): void {
     // Lights and cameras exported from Blender are not used: the lights above are.
-    const strip = [];
+    const strip: THREE.Object3D[] = [];
     root.traverse((o) => {
-      if (o.isLight || o.isCamera) strip.push(o);
-      if (o.isMesh) {
+      if (o instanceof THREE.Light || o instanceof THREE.Camera) strip.push(o);
+      if (o instanceof THREE.Mesh) {
         o.castShadow = true;
         o.receiveShadow = true;
       }
@@ -142,7 +154,7 @@ function start() {
     // The floor only catches shadows; the CSS gradient is the visible background.
     const floor = root.getObjectByName('Floor');
     floor?.traverse((o) => {
-      if (!o.isMesh) return;
+      if (!(o instanceof THREE.Mesh)) return;
       o.material = new THREE.ShadowMaterial({ opacity: CONFIG.shadowOpacity });
       o.castShadow = false;
     });
@@ -176,19 +188,21 @@ function start() {
     });
     for (const [name, cfg] of Object.entries(CONFIG.screens)) {
       const node = root.getObjectByName(name);
-      const el = $(cfg.element);
-      if (!node || !el) {
+      const el = document.querySelector<HTMLElement>(cfg.element);
+      const found = node instanceof THREE.Mesh ? node : node?.getObjectByProperty('isMesh', true);
+      if (!el || !(found instanceof THREE.Mesh)) {
         console.warn(`Screen "${name}" was not found in the model. Check the object name in Blender.`);
         continue;
       }
-      const mesh = node.isMesh ? node : node.getObjectByProperty('isMesh', true);
+      const mesh: THREE.Mesh = found;
       mesh.material = hole;
       mesh.castShadow = false;
       mesh.receiveShadow = false;
 
       mesh.geometry.computeBoundingBox();
-      const size = mesh.geometry.boundingBox.getSize(new THREE.Vector3());
-      const centre = mesh.geometry.boundingBox.getCenter(new THREE.Vector3());
+      const bounds = mesh.geometry.boundingBox ?? new THREE.Box3();
+      const size = bounds.getSize(new THREE.Vector3());
+      const centre = bounds.getCenter(new THREE.Vector3());
       const pos = new THREE.Vector3();
       const quat = new THREE.Quaternion();
       const scl = new THREE.Vector3();
@@ -199,7 +213,7 @@ function start() {
         console.warn(`"${name}" should be a flat plane facing the viewer (Blender: facing -Y).`);
       }
       if (Math.abs(worldW / worldH - cfg.width / cfg.height) > 0.02) {
-        console.warn(`"${name}" is ${(worldW / worldH).toFixed(3)}:1 in the model but ${cfg.width}x${cfg.height} in config.js.`);
+        console.warn(`"${name}" is ${(worldW / worldH).toFixed(3)}:1 in the model but ${cfg.width}x${cfg.height} in config.ts.`);
       }
 
       // The 3D transform goes on a holder, so the screen itself can move out to the
@@ -217,7 +231,7 @@ function start() {
       obj.scale.setScalar((worldW / cfg.width) * CSS_SCALE);
       cssScene.add(obj);
 
-      let device = mesh; // the top-level object (e.g. "Monitor") that a click selects
+      let device: THREE.Object3D = mesh; // the top-level object (e.g. "Monitor") that a click selects
       while (device.parent && device.parent !== root) device = device.parent;
       screens[name] = {
         name, el, holder, worldW, worldH, hint: cfg.hint, device, cssWidth: cfg.width,
@@ -237,10 +251,11 @@ function start() {
     dirty = true;
   }
 
-  function addContactShadow(box) {
+  function addContactShadow(box: THREE.Box3): void {
     const c = document.createElement('canvas');
     c.width = c.height = 128;
     const g = c.getContext('2d');
+    if (!g) return;
     const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     grad.addColorStop(0, 'rgba(0,0,0,1)');
     grad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -261,7 +276,7 @@ function start() {
   }
 
   /* ------------------------------------------------------------------ camera */
-  function layout() {
+  function layout(): void {
     W = Math.max(1, app.clientWidth);
     H = Math.max(1, app.clientHeight);
     renderer.setSize(W, H, false);
@@ -272,18 +287,18 @@ function start() {
     cssCamera.updateProjectionMatrix();
     dirty = true;
   }
-  function wideDistance() {
+  function wideDistance(): number {
     const half = THREE.MathUtils.degToRad(camera.fov / 2);
     const hHalf = Math.atan(Math.tan(half) * camera.aspect);
     return Math.max(wideRadius / Math.sin(half), wideRadius / Math.sin(hHalf));
   }
-  function zoomDistance(s) {
+  function zoomDistance(s: ScreenInfo): number {
     const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const f = CONFIG.camera.zoomFill;
     const viewH = Math.max(s.worldH / f, s.worldW / f / camera.aspect);
     return viewH / 2 / tv;
   }
-  function widePose(p, l) {
+  function widePose(p: THREE.Vector3, l: THREE.Vector3): void {
     const [sx, sy] = CONFIG.camera.sway;
     l.copy(wideTarget);
     p.copy(wideTarget)
@@ -291,13 +306,13 @@ function start() {
       .addScaledVector(wideRight, sway.x * sx)
       .addScaledVector(UP, sway.y * sy);
   }
-  function zoomPose(s, p, l) {
+  function zoomPose(s: ScreenInfo, p: THREE.Vector3, l: THREE.Vector3): void {
     l.copy(s.centre);
     p.copy(s.centre).addScaledVector(s.normal, zoomDistance(s));
   }
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-  function open(name) {
+  function open(name: string): void {
     const s = screens[name];
     if (!ready || !s || state !== 'wide' || tween) return;
     playSound('click');
@@ -310,11 +325,11 @@ function start() {
     dirty = true;
   }
   const corner = new THREE.Vector3();
-  function toScreen(v) {
+  function toScreen(v: THREE.Vector3): { x: number; y: number } {
     corner.copy(v).project(camera);
     return { x: (corner.x + 1) / 2 * W, y: (1 - corner.y) / 2 * H };
   }
-  function flatten(s) {
+  function flatten(s: ScreenInfo): void {
     camera.updateMatrixWorld();
     const tl = toScreen(s.centre.clone().addScaledVector(s.right, -s.worldW / 2).addScaledVector(s.up, s.worldH / 2));
     const tr = toScreen(s.centre.clone().addScaledVector(s.right, s.worldW / 2).addScaledVector(s.up, s.worldH / 2));
@@ -323,15 +338,15 @@ function start() {
     s.el.style.transform = `translate(${Math.round(tl.x)}px, ${Math.round(tl.y)}px) scale(${scale})`;
     if (s.el.parentNode !== flatLayer) flatLayer.append(s.el);
   }
-  function unflatten(s) {
+  function unflatten(s: ScreenInfo): void {
     if (s.el.parentNode === s.holder) return;
     s.el.classList.remove('flat');
     s.el.style.transform = '';
     s.holder.append(s.el);
   }
 
-  function close() {
-    if (state !== 'zoomed' || tween) return;
+  function close(): void {
+    if (state !== 'zoomed' || tween || !current) return;
     playSound('click');
     unflatten(current);
     current.el.classList.remove('awake');
@@ -345,30 +360,30 @@ function start() {
   /* ------------------------------------------------------------------ input */
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  function aim(e) {
+  function aim(e: MouseEvent): void {
     const r = app.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
   }
-  function pickBall(e) {
+  function pickBall(e: MouseEvent): boolean {
     if (!effects?.ball) return false;
     aim(e);
     return raycaster.intersectObject(effects.ball, true).length > 0;
   }
-  function pick(e) {
+  function pick(e: MouseEvent): string | null {
     const devices = Object.values(screens).map((s) => s.device);
     if (!devices.length) return null;
     aim(e);
     const hit = raycaster.intersectObjects(devices, true)[0];
     if (!hit) return null;
     return Object.values(screens).find((s) => {
-      let o = hit.object;
+      let o: THREE.Object3D | null = hit.object;
       while (o && o !== s.device) o = o.parent;
       return o === s.device;
     })?.name ?? null;
   }
 
-  let hovered = null;
+  let hovered: string | null = null;
   app.addEventListener('pointermove', (e) => {
     if (!reduceMotion) {
       sway.tx = (e.clientX / W - 0.5) * 2;
@@ -390,20 +405,20 @@ function start() {
     effects?.setHover(null);
   });
   app.addEventListener('click', (e) => {
-    if (!ready || state !== 'wide' || tween || e.target.closest('button')) return;
+    if (!ready || state !== 'wide' || tween || (e.target as Element).closest('button')) return;
     const h = pick(e);
     if (h) open(h);
-    else if (pickBall(e)) effects.bounce();
+    else if (pickBall(e)) effects?.bounce();
   });
   window.addEventListener('laptop-key', () => effects?.pressKey());
   backBtn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
-  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', (e) => {
+  document.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
-    open(b.dataset.go);
+    if (b.dataset.go) open(b.dataset.go);
   }));
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();
-    else if (e.key === 'Enter' && state === 'wide' && !e.target.closest('button, a')) open(CONFIG.enterOpens);
+    else if (e.key === 'Enter' && state === 'wide' && !(e.target as Element).closest('button, a')) open(CONFIG.enterOpens);
   });
   new ResizeObserver(layout).observe(app);
   layout();
@@ -414,7 +429,7 @@ function start() {
   const tp = new THREE.Vector3();
   const tl = new THREE.Vector3();
   let last = 0;
-  renderer.setAnimationLoop((ts) => {
+  renderer.setAnimationLoop((ts: number) => {
     const raw = last ? (ts - last) / 1000 : 0.016;
     last = ts;
     if (!ready) return;
@@ -422,14 +437,14 @@ function start() {
     const dy = sway.ty - sway.y;
     const swaying = Math.abs(dx) > 1e-4 || Math.abs(dy) > 1e-4;
     const cameraMoving = !!tween || dirty || (state === 'wide' && swaying);
-    const roomBusy = effects.update(Math.min(0.1, raw), { roomVisible: state === 'wide' || !!tween });
+    const roomBusy = !!effects?.update(Math.min(0.1, raw), { roomVisible: state === 'wide' || !!tween });
     if (!cameraMoving && !roomBusy) return;
     sway.x += dx * 0.06;
     sway.y += dy * 0.06;
 
     if (tween) {
       tween.t = Math.min(1, tween.t + Math.min(0.25, raw) / tween.dur);
-      if (tween.to === 'zoomed') zoomPose(current, tp, tl);
+      if (tween.to === 'zoomed' && current) zoomPose(current, tp, tl);
       else widePose(tp, tl);
       const k = ease(tween.t);
       camera.position.lerpVectors(tween.fromP, tp, k);
@@ -437,7 +452,7 @@ function start() {
       if (tween.t >= 1) {
         state = tween.to;
         tween = null;
-        if (state === 'zoomed') {
+        if (state === 'zoomed' && current) {
           current.el.style.pointerEvents = 'auto';
           flatten(current);
           backBtn.hidden = false;
@@ -451,7 +466,7 @@ function start() {
       }
     } else if (state === 'wide') {
       widePose(camera.position, look);
-    } else {
+    } else if (current) {
       zoomPose(current, camera.position, look);
     }
 
@@ -462,7 +477,7 @@ function start() {
     renderer.render(scene, camera);
     if (cameraMoving) {
       cssRenderer.render(cssScene, cssCamera);
-      if (state === 'zoomed' && !tween) flatten(current); // keeps it aligned after a resize
+      if (state === 'zoomed' && !tween && current) flatten(current); // keeps it aligned after a resize
     }
     dirty = false;
   });

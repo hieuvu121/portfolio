@@ -1,4 +1,4 @@
-// Settings you are most likely to tweak. Everything else lives in main.js.
+// Settings you are most likely to tweak. Everything else lives in main.ts.
 
 export const CONFIG = {
   // The file exported from Blender (File > Export > glTF 2.0 > glTF Binary).
@@ -16,9 +16,9 @@ export const CONFIG = {
 
   camera: {
     fov: 28,                      // vertical field of view in degrees
-    direction: [-0.62, 0.58, 1],  // wide shot looks from front-left, above the desk
+    direction: [-0.62, 0.58, 1] as [number, number, number], // wide shot looks from front-left, above the desk
     fit: 1.1,                     // bigger = more empty space around the desk
-    sway: [0.32, 0.18],           // how far the camera drifts with the mouse (x, y)
+    sway: [0.32, 0.18] as [number, number], // how far the camera drifts with the mouse (x, y)
     zoomFill: 0.84,               // share of the view a screen fills when zoomed in
     zoomSeconds: 1.5,
   },
