@@ -74,3 +74,20 @@ export const activityDockIcon = `
     <path d="M6 12h34M6 20h34M6 28h34M6 36h34" stroke="#2E3A2F" stroke-width="1"/>
     <path d="M5 33l6-3 4 4 5-12 5 7 4-15 4 10 4-4 4 6" fill="none" stroke="#32D74B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
   </svg>`;
+
+/** Dock icon for Photos: a pinwheel of coloured petals. */
+export const photosDockIcon = (() => {
+  const colors = ['#FF9500', '#FFCC00', '#A4D24B', '#34C759', '#32ADE6', '#5856D6', '#AF52DE', '#FF2D55'];
+  const petals = colors.map((c, i) =>
+    `<ellipse cx="23" cy="13.5" rx="5.6" ry="9.5" fill="${c}" opacity=".88" transform="rotate(${i * 45} 23 23)"/>`).join('');
+  return `<svg viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" fill="#fff"/>${petals}</svg>`;
+})();
+
+/** Dock icon for Music: a white note on a pink-red gradient. */
+export const musicDockIcon = `
+  <svg viewBox="0 0 46 46" aria-hidden="true">
+    <defs><linearGradient id="mu-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5E7E"/><stop offset="1" stop-color="#F01F45"/></linearGradient></defs>
+    <rect width="46" height="46" fill="url(#mu-g)"/>
+    <path d="M19 31V14.5l13-3V27" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
+    <ellipse cx="16" cy="31" rx="4.2" ry="3.4" fill="#fff"/><ellipse cx="29" cy="27.5" rx="4.2" ry="3.4" fill="#fff"/>
+  </svg>`;

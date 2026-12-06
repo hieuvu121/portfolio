@@ -1,4 +1,4 @@
-# Portfolio 3D (Vite + Three.js)
+# Portfolio 3D (Vite + Three.js + TypeScript)
 
 Căn phòng 3D xuất từ Blender, hai màn hình là trang HTML thật. Bấm vào màn hình rời hoặc laptop để zoom vào.
 
@@ -34,8 +34,8 @@ Code dựa vào tên đối tượng trong Blender, nên **giữ đúng các tê
 
 | Tên trong Blender | Vai trò |
 |---|---|
-| `Screen_Monitor` | Mặt phẳng màn hình rời, trang Showcase hiện ở đây |
-| `Screen_Laptop` | Mặt phẳng màn hình laptop, trang About Me hiện ở đây |
+| `Screen_Monitor` | Mặt phẳng màn hình rời: desktop với Finder, Terminal, Activity Monitor |
+| `Screen_Laptop` | Mặt phẳng màn hình laptop: Notes, Contacts, Photos, Music |
 | `Floor` | Sàn, trên web chỉ còn hiện bóng đổ |
 | `Monitor`, `Laptop` | Vật cha. Bấm vào bất kỳ phần nào của chúng cũng sẽ zoom vào màn hình tương ứng |
 
@@ -43,11 +43,16 @@ Code dựa vào tên đối tượng trong Blender, nên **giữ đúng các tê
 
 | File | Sửa gì |
 |---|---|
-| `index.html` | Nội dung hai màn hình: tên, chức danh, các link, phần giới thiệu (viết vào trong `<div class="doc">`) |
-| `src/style.css` | Màu sắc, font, bố cục của trang và của hai màn hình |
-| `src/screens.js` | Hành vi trên màn hình: link, đồng hồ |
-| `src/config.js` | Đường dẫn model, kích thước màn hình, góc camera, độ sáng đèn, chữ gợi ý |
-| `src/main.js` | Phần 3D: load model, gắn màn hình, camera, zoom. Ít khi cần sửa |
+| `src/content.ts` | **Toàn bộ nội dung**: thông tin cá nhân, liên hệ, học vấn, skills, Experience, Projects, Notes, Music, Photos. Chỗ nào còn thiếu có ghi `TODO` |
+| `src/data/activity.ts` | Số liệu GitHub / LeetCode cho Activity Monitor (đang là dữ liệu mẫu, `sample: true`) |
+| `src/fs.ts` | Cây thư mục ảo mà Finder và Terminal dùng chung (sinh từ `content.ts`) |
+| `src/apps/*.ts` | Từng app: Finder, Terminal, Activity Monitor, Contacts, Photos, Music |
+| `src/windows.ts` | Danh sách app trên mỗi màn hình, vị trí cửa sổ ban đầu, dock, kéo / đổi kích thước cửa sổ |
+| `src/style.css` | Màu sắc, font, bố cục chung của trang và hai màn hình |
+| `src/config.ts` | Đường dẫn model, kích thước màn hình, góc camera, độ sáng đèn, chữ gợi ý |
+| `src/main.ts` | Phần 3D: load model, gắn màn hình, camera, zoom. Ít khi cần sửa |
+
+Kiểm tra kiểu TypeScript: `npm run typecheck` (lệnh `npm run build` cũng tự kiểm tra trước khi build).
 
 Mỗi khi lưu file, trang ở localhost tự tải lại.
 
@@ -65,7 +70,7 @@ Kết quả nằm trong thư mục `dist/`. Hai cách đơn giản:
 ## 6. Gỡ lỗi nhanh
 
 - **Hiện chữ "Couldn't load the 3D scene"**: file `.glb` sai tên hoặc sai chỗ. Phải là `public/models/room.glb`.
-- **Màn hình không hiện hoặc bị lệch**: mở DevTools (F12) > Console để xem cảnh báo. Thường do sai tên `Screen_...` hoặc tỉ lệ màn hình trong Blender khác với `width/height` trong `config.js`.
-- **Cảnh quá tối hoặc quá sáng**: chỉnh mục `lights` trong `config.js`.
-- **Sau khi bake ánh sáng trong Blender**: giảm mạnh hoặc tắt bớt đèn trong `config.js`, vì ánh sáng đã nằm sẵn trong texture.
+- **Màn hình không hiện hoặc bị lệch**: mở DevTools (F12) > Console để xem cảnh báo. Thường do sai tên `Screen_...` hoặc tỉ lệ màn hình trong Blender khác với `width/height` trong `config.ts`.
+- **Cảnh quá tối hoặc quá sáng**: chỉnh mục `lights` trong `config.ts`.
+- **Sau khi bake ánh sáng trong Blender**: giảm mạnh hoặc tắt bớt đèn trong `config.ts`, vì ánh sáng đã nằm sẵn trong texture.
 # portfolio

@@ -6,7 +6,9 @@ import { buildContacts } from './apps/contacts';
 import { buildFinder, buildEditor } from './apps/finder';
 import { buildTerminal } from './apps/terminal';
 import { buildActivity } from './apps/activity';
-import { editorDockIcon } from './icons';
+import { editorDockIcon, finderDockIcon, terminalDockIcon, activityDockIcon, photosDockIcon, musicDockIcon } from './icons';
+import { buildPhotos } from './apps/photos';
+import { buildMusic } from './apps/music';
 import type { Rect } from './apps/window';
 import './events';
 
@@ -24,7 +26,8 @@ interface AppSpec {
   build?: (rect: Rect) => HTMLElement;
   /** Where the window first appears, per screen (id of the .mac element). */
   rects?: Partial<Record<string, Rect>>;
-  /** Dock icon shown only while the app is open (apps not pinned in index.html). */
+  /** Dock icon (SVG). Pinned apps have an empty <i data-app> in index.html that gets
+   *  this icon; other apps show it only while they are open. */
   icon?: string;
 }
 
@@ -33,17 +36,32 @@ const APPS: Record<string, AppSpec> = {
   finder: {
     name: 'Finder',
     build: buildFinder,
+    icon: finderDockIcon,
     rects: { 'scr-monitor': { left: 130, top: 64, width: 780, height: 470 } },
   },
   terminal: {
     name: 'Terminal',
     build: buildTerminal,
+    icon: terminalDockIcon,
     rects: { 'scr-monitor': { left: 200, top: 96, width: 720, height: 450 } },
   },
   activity: {
     name: 'Activity Monitor',
     build: buildActivity,
+    icon: activityDockIcon,
     rects: { 'scr-monitor': { left: 110, top: 44, width: 900, height: 590 } },
+  },
+  photos: {
+    name: 'Photos',
+    build: buildPhotos,
+    icon: photosDockIcon,
+    rects: { 'scr-laptop': { left: 130, top: 52, width: 700, height: 500 } },
+  },
+  music: {
+    name: 'Music',
+    build: buildMusic,
+    icon: musicDockIcon,
+    rects: { 'scr-laptop': { left: 96, top: 40, width: 820, height: 530 } },
   },
   editor: {
     name: 'TextEdit',
@@ -130,7 +148,7 @@ function setupScreen(screen: HTMLElement): void {
     const spec = APPS[win.dataset.app ?? ''];
     if (dockItem(win) || !spec?.icon) return;
     const icon = document.createElement('i');
-    icon.className = 'dyn';
+    icon.className = 'dyn svgicon';
     icon.dataset.app = win.dataset.app;
     icon.title = spec.name;
     icon.innerHTML = spec.icon;
@@ -282,7 +300,14 @@ function setupScreen(screen: HTMLElement): void {
       open(win, true);
     });
   }
-  dockEl.querySelectorAll<HTMLElement>('[data-app]').forEach(wireIcon);
+  dockEl.querySelectorAll<HTMLElement>('[data-app]').forEach((icon) => {
+    const spec = APPS[icon.dataset.app ?? ''];
+    if (spec?.icon && !icon.innerHTML.trim()) {
+      icon.innerHTML = spec.icon;
+      icon.classList.add('svgicon');
+    }
+    wireIcon(icon);
+  });
   wins.filter((w) => !w.hidden).forEach((w) => {
     ensureDockIcon(w);
     dockItem(w)?.classList.add('on');

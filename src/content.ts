@@ -177,3 +177,42 @@ export const PROJECTS: ProjectEntry[] = [
     learned: '',
   },
 ];
+
+/* ------------------------------------------------------------------ laptop: Music */
+
+export interface Track {
+  title: string;
+  artist: string;   // TODO: not on the Wrapped card
+  /** Spotify song link (Share → Copy Song Link). Empty = no play button. */
+  spotify: string;
+}
+
+export const MUSIC = {
+  year: 2026,
+  /** Your Wrapped share page (opens in a new tab; Spotify does not allow embedding it). */
+  wrapped: 'https://www.spotify.com/vn-vi/wrapped-share/0795944b78d84f3197a4659409099123/',
+  /** The share card image from that page, saved locally. */
+  card: `${BASE}music/wrapped-2026.jpg`,
+  artists: ['Daniel Caesar', 'SZA', 'Cigarettes After Sex', 'Shin Giwon Piano', 'keshi'], // TODO: full name of #4
+  songs: [
+    { title: 'Superpowers', artist: '', spotify: '' },
+    { title: 'Crybaby', artist: '', spotify: '' },
+    { title: 'Who Knows', artist: '', spotify: '' },
+    { title: 'Always', artist: '', spotify: '' },
+    { title: 'Open Arms', artist: '', spotify: '' },
+  ] as Track[],
+};
+
+/* ------------------------------------------------------------------ laptop: Photos */
+
+export interface Photo {
+  /** Image path, e.g. `${BASE}photos/hike.jpg` (put files in public/photos/). */
+  src: string;
+  caption: string;
+  date: string;
+  place: string;
+  /** Album name, e.g. "Basketball", "Travel". */
+  album: string;
+}
+
+export const PHOTOS: Photo[] = []; // TODO: add your photos

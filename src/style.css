@@ -301,6 +301,9 @@ body { background: var(--bg-edge); overflow: hidden; }
 }
 .dc { background: linear-gradient(#F4F4F6, #C8C9CF); overflow: hidden; }
 .dc svg { width: 100%; height: 100%; display: block; }
+/* dock icons drawn as SVG (filled in by windows.ts from each app's icon) */
+.dock i.svgicon { overflow: hidden; background: #F5F5F7; }
+.dock i.svgicon svg { display: block; width: 100%; height: 100%; }
 #scr-laptop .dock { --b: 38px; --pad: 6px; gap: 8px; padding: var(--pad) 8px; }
 #scr-laptop .dock::before { border-radius: 16px; }
 .d1 { background: #1E1E20; }

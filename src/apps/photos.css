@@ -1,0 +1,35 @@
+/* Photos — light, iPhone Photos style. */
+.phwin { background: #fff; }
+.ph-tabs { margin: 0 auto; padding: 2px; gap: 2px; border-radius: 8px; background: #E9E9EE; }
+.ph-tabs button { height: 24px; padding: 0 16px; color: #3A3A3C; font-size: 12.5px; font-weight: 500; }
+.ph-tabs button.on { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .14); color: #1D1D1F; }
+
+.ph-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 24px; }
+.ph-h { margin: 0 0 14px; font: 700 24px var(--font-sys-display); letter-spacing: -.015em; }
+.ph-h span { margin-left: 6px; font-size: 14px; font-weight: 500; color: var(--mac-sub); letter-spacing: 0; }
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 3px; }
+.ph-tile { aspect-ratio: 1; padding: 0; border: 0; background: #F2F2F7; overflow: hidden; cursor: default; }
+.ph-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+.ph-tile:hover img { transform: scale(1.04); }
+
+.ph-albums { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; }
+.ph-album { display: flex; flex-direction: column; gap: 2px; padding: 0; border: 0; background: none; text-align: left; font: inherit; cursor: default; }
+.ph-album img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #F2F2F7; margin-bottom: 6px; }
+.ph-album b { font-size: 14px; font-weight: 600; }
+.ph-album span { font-size: 13px; color: var(--mac-sub); }
+.ph-back { margin: 0 0 8px; padding: 0; border: 0; background: none; color: var(--mac-link); font: 500 14px var(--font-sys); cursor: default; }
+
+.ph-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #8E8E93; }
+.ph-empty svg { width: 84px; height: 68px; color: #AEAEB2; margin-bottom: 14px; }
+.ph-empty h3 { margin: 0 0 4px; font: 700 21px var(--font-sys-display); color: #1D1D1F; }
+.ph-empty p { margin: 0; font-size: 14px; }
+
+.ph-viewer { position: absolute; inset: 44px 0 0; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(0, 0, 0, .92); }
+.ph-viewer figure { margin: 0; max-width: calc(100% - 110px); max-height: 100%; display: flex; flex-direction: column; align-items: center; }
+.ph-viewer img { max-width: 100%; max-height: calc(100% - 52px); object-fit: contain; border-radius: 4px; }
+.ph-viewer figcaption { margin-top: 10px; color: rgba(255, 255, 255, .7); font-size: 13px; text-align: center; }
+.ph-viewer figcaption b { display: block; color: #fff; font-size: 14px; font-weight: 600; }
+.ph-nav, .ph-close { border: 0; background: rgba(255, 255, 255, .14); color: #fff; border-radius: 50%; cursor: default; }
+.ph-nav { width: 38px; height: 38px; font-size: 22px; }
+.ph-close { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; font-size: 13px; }
+.ph-nav:hover, .ph-close:hover { background: rgba(255, 255, 255, .26); }
