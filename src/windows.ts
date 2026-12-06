@@ -3,6 +3,8 @@
 // lights. The dock magnifies under the pointer and minimising "genies" into it.
 import { playSound } from './sound';
 import { buildContacts } from './apps/contacts';
+import { buildFinder, buildEditor } from './apps/finder';
+import { editorDockIcon } from './icons';
 import type { Rect } from './apps/window';
 import './events';
 
@@ -20,11 +22,23 @@ interface AppSpec {
   build?: (rect: Rect) => HTMLElement;
   /** Where the window first appears, per screen (id of the .mac element). */
   rects?: Partial<Record<string, Rect>>;
+  /** Dock icon shown only while the app is open (apps not pinned in index.html). */
+  icon?: string;
 }
 
 const APPS: Record<string, AppSpec> = {
-  showcase: { name: 'Showcase' },
   notes: { name: 'Notes' },
+  finder: {
+    name: 'Finder',
+    build: buildFinder,
+    rects: { 'scr-monitor': { left: 130, top: 64, width: 780, height: 470 } },
+  },
+  editor: {
+    name: 'TextEdit',
+    build: buildEditor,
+    rects: { 'scr-monitor': { left: 300, top: 52, width: 660, height: 560 } },
+    icon: editorDockIcon,
+  },
   contacts: {
     name: 'Contacts',
     build: buildContacts,
@@ -46,12 +60,11 @@ function setupScreen(screen: HTMLElement): void {
   const dockEl: HTMLElement = dock;
   const titleEl: HTMLElement = title;
 
-  // Build the windows of every app this screen's dock offers.
-  dockEl.querySelectorAll<HTMLElement>('[data-app]').forEach((icon) => {
-    const spec = APPS[icon.dataset.app ?? ''];
-    const rect = spec?.rects?.[screen.id];
-    if (spec?.build && rect) dockEl.before(spec.build(rect));
-  });
+  // Build the windows of every app that lives on this screen.
+  for (const spec of Object.values(APPS)) {
+    const rect = spec.rects?.[screen.id];
+    if (spec.build && rect) dockEl.before(spec.build(rect));
+  }
 
   const wins = [...screen.querySelectorAll<HTMLElement>('.mwin[data-app]')];
   const dockItem = (win: HTMLElement): HTMLElement | null =>
@@ -99,7 +112,21 @@ function setupScreen(screen: HTMLElement): void {
     anim.onfinish = () => { win.style.transformOrigin = ''; done?.(); };
   }
 
+  // Apps that are not pinned get a dock icon while they are open.
+  function ensureDockIcon(win: HTMLElement): void {
+    const spec = APPS[win.dataset.app ?? ''];
+    if (dockItem(win) || !spec?.icon) return;
+    const icon = document.createElement('i');
+    icon.className = 'dyn';
+    icon.dataset.app = win.dataset.app;
+    icon.title = spec.name;
+    icon.innerHTML = spec.icon;
+    dockEl.append(icon);
+    wireIcon(icon);
+  }
+
   function open(win: HTMLElement, fromDock: boolean): void {
+    ensureDockIcon(win);
     if (win.hidden) {
       win.hidden = false;
       if (fromDock) genie(win, false);
@@ -114,7 +141,9 @@ function setupScreen(screen: HTMLElement): void {
   }
   function close(win: HTMLElement): void {
     win.hidden = true;
-    dockItem(win)?.classList.remove('on');
+    const icon = dockItem(win);
+    if (icon?.classList.contains('dyn')) icon.remove();
+    else icon?.classList.remove('on');
     focusTopmost();
   }
   function minimise(win: HTMLElement): void {
@@ -227,7 +256,7 @@ function setupScreen(screen: HTMLElement): void {
     }
   }
 
-  dockEl.querySelectorAll<HTMLElement>('[data-app]').forEach((icon) => {
+  function wireIcon(icon: HTMLElement): void {
     const win = wins.find((w) => w.dataset.app === icon.dataset.app);
     if (!win) return;
     icon.addEventListener('click', (e) => {
@@ -238,6 +267,11 @@ function setupScreen(screen: HTMLElement): void {
       icon.classList.add('bounce');
       open(win, true);
     });
+  }
+  dockEl.querySelectorAll<HTMLElement>('[data-app]').forEach(wireIcon);
+  wins.filter((w) => !w.hidden).forEach((w) => {
+    ensureDockIcon(w);
+    dockItem(w)?.classList.add('on');
   });
 
   // Other modules ask for an app with the "open-app" event (e.g. a link in a file).
@@ -248,9 +282,10 @@ function setupScreen(screen: HTMLElement): void {
   });
 
   // Dock magnification, measured from where the icons sit at rest so it doesn't wobble.
-  const icons = [...dockEl.querySelectorAll<HTMLElement>('i')];
+  const dockIcons = (): HTMLElement[] => [...dockEl.querySelectorAll<HTMLElement>('i')];
   if (!reduceMotion) {
     dockEl.addEventListener('pointermove', (e) => {
+      const icons = dockIcons();
       const k = scale();
       dockEl.classList.add('magnify');
       icons.forEach((ic) => ic.style.setProperty('--s', '1'));
@@ -262,7 +297,7 @@ function setupScreen(screen: HTMLElement): void {
     });
     dockEl.addEventListener('pointerleave', () => {
       dockEl.classList.remove('magnify');
-      icons.forEach((ic) => ic.style.removeProperty('--s'));
+      dockIcons().forEach((ic) => ic.style.removeProperty('--s'));
     });
   }
 

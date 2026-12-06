@@ -6,14 +6,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CONFIG } from './config';
 import { initScreens } from './screens';
 import { initWindows } from './windows';
-import { initShowcase } from './showcase';
 import { playSound } from './sound';
 import { createEffects } from './effects';
 import { initNotes } from './notes';
+import { initDesktop } from './apps/finder';
 import { must } from './html';
 import type { Effects } from './effects';
 import type { ScreenInfo, ScreenMap } from './types';
-import './events';
+import { emit } from './events';
+import type { OpenAppDetail } from './events';
 import './style.css';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string): T => must<T>(s);
@@ -38,7 +39,7 @@ function showError(message: string, err?: unknown): void {
 }
 
 initScreens();
-initShowcase();
+initDesktop();
 initWindows();
 initNotes();
 start();
@@ -312,11 +313,21 @@ function start(): void {
   }
   const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-  function open(name: string): void {
+  // App to open once the camera arrives (e.g. Contacts after a "Get in touch" link).
+  let openOnArrival: OpenAppDetail | null = null;
+
+  function open(name: string, appName?: string): void {
     const s = screens[name];
-    if (!ready || !s || state !== 'wide' || tween) return;
+    if (!ready || !s || tween) return;
+    if (state === 'zoomed' && current === s) {
+      if (appName) emit('open-app', { screen: s.el.id, app: appName });
+      return;
+    }
+    if (state === 'zoomed' && current) leaveScreen(current); // fly straight across
     playSound('click');
+    openOnArrival = appName ? { screen: s.el.id, app: appName } : null;
     current = s;
+    backBtn.hidden = true;
     effects?.setHover(null);
     s.el.classList.add('awake');
     tween = { t: 0, to: 'zoomed', dur: reduceMotion ? 0.001 : CONFIG.camera.zoomSeconds, fromP: camera.position.clone(), fromL: look.clone() };
@@ -345,13 +356,17 @@ function start(): void {
     s.holder.append(s.el);
   }
 
+  function leaveScreen(s: ScreenInfo): void {
+    unflatten(s);
+    s.el.classList.remove('awake');
+    s.el.style.pointerEvents = 'none';
+    emit('screenchange', { name: s.name, zoomed: false });
+  }
+
   function close(): void {
     if (state !== 'zoomed' || tween || !current) return;
     playSound('click');
-    unflatten(current);
-    current.el.classList.remove('awake');
-    window.dispatchEvent(new CustomEvent('screenchange', { detail: { name: current.name, zoomed: false } }));
-    current.el.style.pointerEvents = 'none';
+    leaveScreen(current);
     backBtn.hidden = true;
     tween = { t: 0, to: 'wide', dur: reduceMotion ? 0.001 : CONFIG.camera.zoomSeconds * 0.87, fromP: camera.position.clone(), fromL: look.clone() };
     dirty = true;
@@ -411,6 +426,7 @@ function start(): void {
     else if (pickBall(e)) effects?.bounce();
   });
   window.addEventListener('laptop-key', () => effects?.pressKey());
+  window.addEventListener('goto-screen', (e) => open(e.detail.name, e.detail.app));
   backBtn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
   document.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -456,7 +472,9 @@ function start(): void {
           current.el.style.pointerEvents = 'auto';
           flatten(current);
           backBtn.hidden = false;
-          window.dispatchEvent(new CustomEvent('screenchange', { detail: { name: current.name, zoomed: true } }));
+          emit('screenchange', { name: current.name, zoomed: true });
+          if (openOnArrival) emit('open-app', openOnArrival);
+          openOnArrival = null;
         } else {
           current = null;
           hovered = null;

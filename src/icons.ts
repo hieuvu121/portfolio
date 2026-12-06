@@ -1,0 +1,58 @@
+// Hand-drawn SVG icons in the spirit of macOS (not copies of Apple's artwork).
+import type { FsNode } from './fs';
+import { extOf } from './fs';
+
+export const folderIcon = (): string => `
+  <svg viewBox="0 0 64 52" aria-hidden="true">
+    <path d="M3 9a5 5 0 0 1 5-5h15.5l5 5H56a5 5 0 0 1 5 5v2H3z" fill="#3D96E2"/>
+    <rect x="3" y="12" width="58" height="37" rx="5" fill="#5EB3F6"/>
+    <rect x="3" y="12" width="58" height="2" fill="#8CCBFA" opacity=".8"/>
+  </svg>`;
+
+function docIcon(label: string, accent: string): string {
+  return `
+  <svg viewBox="0 0 52 64" aria-hidden="true">
+    <path d="M6 2h28l14 14v42a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#F4F4F6"/>
+    <path d="M34 2v10a4 4 0 0 0 4 4h10z" fill="#D2D2D8"/>
+    <rect x="9" y="26" width="26" height="2.4" rx="1.2" fill="#C7C7CD"/>
+    <rect x="9" y="32" width="32" height="2.4" rx="1.2" fill="#C7C7CD"/>
+    <rect x="9" y="38" width="22" height="2.4" rx="1.2" fill="#C7C7CD"/>
+    <text x="25" y="56" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="10" font-weight="700" fill="${accent}">${label}</text>
+  </svg>`;
+}
+
+const linkIcon = (): string => `
+  <svg viewBox="0 0 52 64" aria-hidden="true">
+    <path d="M6 2h28l14 14v42a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#F4F4F6"/>
+    <path d="M34 2v10a4 4 0 0 0 4 4h10z" fill="#D2D2D8"/>
+    <circle cx="25" cy="37" r="13" fill="#2F86F6"/>
+    <path d="M12 37h26M25 24c-4.5 4-4.5 22 0 26M25 24c4.5 4 4.5 22 0 26" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/>
+  </svg>`;
+
+export function iconFor(node: FsNode): string {
+  if (node.kind === 'dir') return folderIcon();
+  switch (extOf(node.name)) {
+    case 'md': return docIcon('MD', '#6E6E73');
+    case 'json': return docIcon('{ }', '#B8741A');
+    case 'webloc': return linkIcon();
+    default: return docIcon('TXT', '#6E6E73');
+  }
+}
+
+/** Dock icon for Finder: a two-tone smiling face. */
+export const finderDockIcon = `
+  <svg viewBox="0 0 46 46" aria-hidden="true">
+    <rect width="46" height="46" fill="#1F8BF2"/>
+    <path d="M0 0h24c-3 8-4 15-3.4 23H24c-.6 8 .4 15 2 23H0z" fill="#73C3FB"/>
+    <path d="M14 14v6M32 14v6" stroke="#0C2C4F" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M11 31c7 5 17 5 24 0" fill="none" stroke="#0C2C4F" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`;
+
+/** Dock icon for the text viewer (shown only while a file is open). */
+export const editorDockIcon = `
+  <svg viewBox="0 0 46 46" aria-hidden="true">
+    <rect width="46" height="46" fill="#F5F5F7"/>
+    <rect x="9" y="7" width="28" height="33" rx="3" fill="#fff" stroke="#D0D0D6"/>
+    <path d="M14 15h18M14 21h18M14 27h12" stroke="#A0A0A8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M30 33l8-8 3 3-8 8h-3z" fill="#FF9F0A"/>
+  </svg>`;

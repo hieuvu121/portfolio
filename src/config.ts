@@ -7,8 +7,8 @@ export const CONFIG = {
   // Object name in Blender  ->  HTML element shown on it, and its size in CSS pixels.
   // width / height must match the screen's shape in Blender (1280x720 = 16:9).
   screens: {
-    Screen_Monitor: { element: '#scr-monitor', width: 1280, height: 720, hint: 'Open the showcase' },
-    Screen_Laptop: { element: '#scr-laptop', width: 1024, height: 665, hint: 'Open about me' },
+    Screen_Monitor: { element: '#scr-monitor', width: 1280, height: 720, hint: 'Open my work' },
+    Screen_Laptop: { element: '#scr-laptop', width: 1024, height: 665, hint: 'Say hi' },
   },
 
   // Which screen the Enter key opens from the wide shot.
