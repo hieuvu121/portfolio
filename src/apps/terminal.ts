@@ -289,7 +289,7 @@ export function buildTerminal(rect: Rect): HTMLElement {
     sh.print(`Welcome! Type ${bold('help')} to see what you can do here.`);
   }
   function refresh(): void {
-    promptEl.innerHTML = prompt(sh.cwd);
+    promptEl.innerHTML = `${prompt(sh.cwd)} `;
     shown.textContent = keys.value;
     body.scrollTop = body.scrollHeight;
   }
