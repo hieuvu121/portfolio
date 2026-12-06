@@ -4,6 +4,7 @@
 import { playSound } from './sound';
 import { buildContacts } from './apps/contacts';
 import { buildFinder, buildEditor } from './apps/finder';
+import { buildTerminal } from './apps/terminal';
 import { editorDockIcon } from './icons';
 import type { Rect } from './apps/window';
 import './events';
@@ -32,6 +33,11 @@ const APPS: Record<string, AppSpec> = {
     name: 'Finder',
     build: buildFinder,
     rects: { 'scr-monitor': { left: 130, top: 64, width: 780, height: 470 } },
+  },
+  terminal: {
+    name: 'Terminal',
+    build: buildTerminal,
+    rects: { 'scr-monitor': { left: 200, top: 96, width: 720, height: 450 } },
   },
   editor: {
     name: 'TextEdit',
@@ -79,6 +85,7 @@ function setupScreen(screen: HTMLElement): void {
     wins.forEach((w) => w.classList.toggle('front', w === win));
     const app = win.dataset.app ?? '';
     titleEl.textContent = APPS[app]?.name ?? app;
+    win.dispatchEvent(new Event('winfocus'));
   }
   function focusTopmost(): void {
     const top = wins.filter((w) => !w.hidden).sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
@@ -141,6 +148,7 @@ function setupScreen(screen: HTMLElement): void {
   }
   function close(win: HTMLElement): void {
     win.hidden = true;
+    win.dispatchEvent(new Event('winclose'));
     const icon = dockItem(win);
     if (icon?.classList.contains('dyn')) icon.remove();
     else icon?.classList.remove('on');

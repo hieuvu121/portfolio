@@ -56,3 +56,13 @@ export const editorDockIcon = `
     <path d="M14 15h18M14 21h18M14 27h12" stroke="#A0A0A8" stroke-width="2" stroke-linecap="round"/>
     <path d="M30 33l8-8 3 3-8 8h-3z" fill="#FF9F0A"/>
   </svg>`;
+
+/** Dock icon for Terminal: a dark window with a prompt. */
+export const terminalDockIcon = `
+  <svg viewBox="0 0 46 46" aria-hidden="true">
+    <rect width="46" height="46" fill="#2A2A2D"/>
+    <rect width="46" height="9" fill="#4A4A4F"/>
+    <rect x="3" y="11" width="40" height="32" rx="3" fill="#151517"/>
+    <path d="M9 19l6 5-6 5" fill="none" stroke="#E8E8EC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18 31h11" stroke="#E8E8EC" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`;
