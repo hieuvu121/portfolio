@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Harry Vu · Software Engineer</title>
   <meta name="description" content="Portfolio of Harry Vu, software engineer.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap">
@@ -20,39 +21,31 @@
       <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>
     <div class="kbd-nav">
-      <button type="button" data-go="Screen_Monitor">Open showcase</button>
-      <button type="button" data-go="Screen_Laptop">Open about me</button>
+      <button type="button" data-go="Screen_Monitor">Open my work</button>
+      <button type="button" data-go="Screen_Laptop">Open the laptop</button>
     </div>
   </div>
 
-  <!-- The two screens. Edit the content here. main.js moves them onto the 3D model. -->
+  <!-- The two screens. Edit the content here. main.ts moves them onto the 3D model. -->
   <div class="stash">
 
-    <!-- External monitor: 1280 x 720 CSS pixels -->
+    <!-- External monitor: 1280 x 720 CSS pixels (work: Finder, Terminal, Activity Monitor) -->
     <div class="mac" id="scr-monitor">
       <div class="menubar">
-        <span class="mb-l"><b>Showcase</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></span>
+        <span class="mb-l"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></span>
         <span class="mb-r">
           <svg width="17" height="12" viewBox="0 0 17 12" aria-hidden="true"><path d="M8.5 11.5l2.2-2.6a3.4 3.4 0 0 0-4.4 0zM3.6 6.3a7.5 7.5 0 0 1 9.8 0l-1.3 1.5a5.5 5.5 0 0 0-7.2 0zM.8 3.3a11.6 11.6 0 0 1 15.4 0l-1.3 1.5a9.6 9.6 0 0 0-12.8 0z" fill="#111"/></svg>
           <svg width="25" height="12" viewBox="0 0 25 12" aria-hidden="true"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#111" opacity=".55"/><rect x="2" y="2" width="15" height="8" rx="1.6" fill="#111"/><rect x="22.6" y="4" width="1.6" height="4" rx=".8" fill="#111" opacity=".55"/></svg>
           <span class="clock"></span>
         </span>
       </div>
-      <div class="mwin" data-app="showcase" style="left:150px;top:50px;width:980px;height:566px">
-        <div class="mbar">
-          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="arrows"><b data-nav="back" title="Back">‹</b><b data-nav="forward" title="Forward">›</b></span>
-          <span class="url"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><rect x="1" y="5" width="8" height="6.5" rx="1.5" fill="#6E6E73"/><path d="M2.8 5V3.6a2.2 2.2 0 0 1 4.4 0V5" fill="none" stroke="#6E6E73" stroke-width="1.3"/></svg><span id="url-text">harry.dev</span></span>
-        </div>
-        <!-- Pages are rendered by src/showcase.js from the data in src/content.js -->
-        <div class="page" id="site"></div>
-        <span class="peek" id="peek" hidden></span>
-      </div>
-      <div class="dock"><i class="d1">&gt;_</i><i class="d2">{ }</i><i class="d3 on" data-app="showcase" title="Showcase">◎</i><i class="d4">≡</i><i class="d5">♪</i><i class="dc" data-app="contacts" title="Contacts"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="20" cy="18" r="7" fill="#8E8E93"/><path d="M7.5 37c1.4-7.2 6.2-11 12.5-11s11.1 3.8 12.5 11z" fill="#8E8E93"/><rect x="38" y="7" width="4" height="7" rx="1" fill="#FF3B30"/><rect x="38" y="16" width="4" height="7" rx="1" fill="#FF9500"/><rect x="38" y="25" width="4" height="7" rx="1" fill="#34C759"/><rect x="38" y="34" width="4" height="5" rx="1" fill="#007AFF"/></svg></i></div>
+      <!-- Desktop icons, Finder and the text viewer are built by src/apps/finder.ts -->
+      <div class="desktop"></div>
+      <div class="dock"><i data-app="finder" title="Finder"></i><i data-app="terminal" title="Terminal"></i><i data-app="activity" title="Activity Monitor"></i></div>
       <div class="glare"></div>
     </div>
 
-    <!-- Laptop: 1024 x 665 CSS pixels -->
+    <!-- Laptop: 1024 x 665 CSS pixels (personal: Notes, Contacts, Photos, Music) -->
     <div class="mac" id="scr-laptop">
       <div class="menubar">
         <span class="mb-l"><b>Notes</b><span>File</span><span>Edit</span><span>Format</span></span>
@@ -67,12 +60,12 @@
         <!-- Write your introduction inside .doc -->
         <div class="doc"><span class="caret"></span></div>
       </div>
-      <div class="dock"><i class="d1">&gt;_</i><i class="d2">{ }</i><i class="d3">◎</i><i class="d4 on" data-app="notes" title="Notes">≡</i><i class="dc" data-app="contacts" title="Contacts"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="20" cy="18" r="7" fill="#8E8E93"/><path d="M7.5 37c1.4-7.2 6.2-11 12.5-11s11.1 3.8 12.5 11z" fill="#8E8E93"/><rect x="38" y="7" width="4" height="7" rx="1" fill="#FF3B30"/><rect x="38" y="16" width="4" height="7" rx="1" fill="#FF9500"/><rect x="38" y="25" width="4" height="7" rx="1" fill="#34C759"/><rect x="38" y="34" width="4" height="5" rx="1" fill="#007AFF"/></svg></i></div>
+      <div class="dock"><i class="d4 on" data-app="notes" title="Notes">≡</i><i class="dc" data-app="contacts" title="Contacts"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="20" cy="18" r="7" fill="#8E8E93"/><path d="M7.5 37c1.4-7.2 6.2-11 12.5-11s11.1 3.8 12.5 11z" fill="#8E8E93"/><rect x="38" y="7" width="4" height="7" rx="1" fill="#FF3B30"/><rect x="38" y="16" width="4" height="7" rx="1" fill="#FF9500"/><rect x="38" y="25" width="4" height="7" rx="1" fill="#34C759"/><rect x="38" y="34" width="4" height="5" rx="1" fill="#007AFF"/></svg></i><i data-app="photos" title="Photos"></i><i data-app="music" title="Music"></i></div>
       <div class="glare"></div>
     </div>
 
   </div>
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

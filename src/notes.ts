@@ -1,15 +1,17 @@
 // The laptop's Notes window types NOTES.hello the first time the laptop is opened,
 // with key sounds and the 3D laptop keys pressing along. Pauses when you leave.
-import { playSound } from './sound.js';
-import { NOTES } from './content.js';
+import { playSound } from './sound';
+import { NOTES } from './content';
+import './events';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initNotes() {
-  const doc = document.querySelector('#scr-laptop .doc');
+  const doc = document.querySelector<HTMLElement>('#scr-laptop .doc');
   const caret = doc?.querySelector('.caret');
   const text = (NOTES.hello || '').trim();
   if (!doc || !caret || !text) return;
+  const page: HTMLElement = doc;
 
   const out = document.createElement('span');
   out.className = 'typed';
@@ -17,7 +19,7 @@ export function initNotes() {
 
   let i = 0;
   let active = false;
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
   if (reduceMotion) {
     out.textContent = text;
@@ -32,7 +34,7 @@ export function initNotes() {
       playSound('key', 0.45);
       window.dispatchEvent(new Event('laptop-key'));
     }
-    doc.scrollTop = doc.scrollHeight;
+    page.scrollTop = page.scrollHeight;
     // Human-ish rhythm: quick letters, short pause after words, longer after sentences.
     const delay = /[.!?]/.test(ch) ? 380 : /[,;:]/.test(ch) ? 200 : ch === '\n' ? 320 : ch === ' ' ? 70 : 38 + Math.random() * 45;
     timer = setTimeout(step, delay);

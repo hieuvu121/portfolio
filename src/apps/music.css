@@ -1,0 +1,59 @@
+/* Music — Apple Music dark style with its pink-red accent. */
+.muwin { --mu-accent: #FA2D48; }
+.muwin .mbar { background: #232325; }
+.mu-body { flex: 1; min-height: 0; display: flex; }
+.mu-side { flex: none; width: 170px; padding: 14px 8px; background: #252527; border-right: 1px solid #121214; }
+.mu-side-h { margin: 0 10px 8px; font-size: 11px; font-weight: 600; color: #8E8E93; }
+.mu-side-i {
+  display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 6px;
+  background: none; color: #E5E5E7; font: 13.5px var(--font-sys); text-align: left; cursor: default;
+}
+.mu-side-i:hover { background: #2F2F32; }
+.mu-side-i.on { background: #3A3A3D; color: var(--mu-accent); font-weight: 600; }
+
+.mu-main { flex: 1; min-width: 0; overflow-y: auto; padding: 0 0 24px; background: #1C1C1E; scroll-behavior: smooth; }
+.mu-hero {
+  display: flex; align-items: center; gap: 22px; padding: 22px 24px;
+  background: linear-gradient(135deg, #5B1A3A 0%, #3B1E5E 55%, #1C1C1E 100%);
+}
+.mu-card { flex: none; width: 170px; height: 170px; border-radius: 10px; object-fit: cover; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
+.mu-kicker { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #FF8FA3; }
+.mu-hero h2 { margin: 6px 0 4px; font: 700 28px/1.15 var(--font-sys-display); letter-spacing: -.015em; color: #fff; }
+.mu-sub { margin: 0 0 14px; font-size: 13.5px; color: rgba(255, 255, 255, .72); }
+.mu-btn {
+  display: inline-block; padding: 7px 16px; border-radius: 999px; background: var(--mu-accent);
+  color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; cursor: default;
+}
+.mu-btn:hover { background: #FF4A62; }
+
+.mu-main section { padding: 18px 24px 0; }
+.mu-main h3 { margin: 0 0 12px; font: 700 18px var(--font-sys-display); color: #F5F5F7; }
+.mu-artists { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 4px; }
+.mu-artist { flex: none; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.mu-avatar {
+  position: relative; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%;
+  background: linear-gradient(140deg, hsl(var(--h) 70% 58%), hsl(calc(var(--h) + 40) 60% 32%));
+  color: #fff; font: 700 26px var(--font-sys-display);
+}
+.mu-avatar b {
+  position: absolute; left: -2px; bottom: -2px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: #1C1C1E; color: #F5F5F7; font-size: 12.5px; box-shadow: 0 0 0 2px #1C1C1E;
+}
+.mu-artist-name { font-size: 12.5px; color: #E5E5E7; line-height: 1.25; }
+
+.mu-songs { list-style: none; margin: 0; padding: 0; }
+.mu-song { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 10px; border-radius: 8px; }
+.mu-song + .mu-song { border-top: 1px solid #2C2C2E; }
+.mu-song.playable:hover, .mu-song.on { background: #2C2C2E; }
+.mu-rank { width: 18px; text-align: right; color: #8E8E93; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mu-art {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; flex: none;
+  background: linear-gradient(140deg, hsl(var(--h) 65% 55%), hsl(calc(var(--h) + 40) 55% 30%)); color: rgba(255, 255, 255, .85);
+}
+.mu-title { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; color: #F2F2F4; }
+.mu-title em { font-style: normal; font-size: 12px; color: #98989D; }
+.mu-play { border: 0; background: none; color: var(--mu-accent); font-size: 14px; cursor: default; }
+.mu-song.on .mu-title { color: var(--mu-accent); }
+
+.mu-player { flex: none; padding: 8px 10px; background: #232325; border-top: 1px solid #121214; }
+.mu-player iframe { display: block; border-radius: 12px; }
