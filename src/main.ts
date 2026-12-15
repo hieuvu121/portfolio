@@ -5,7 +5,7 @@ import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CONFIG } from './config';
 import { initScreens } from './screens';
-import { initWindows } from './windows';
+import { initWindows, fitWindows } from './windows';
 import { playSound } from './sound';
 import { createEffects } from './effects';
 import { initNotes } from './notes';
@@ -22,6 +22,7 @@ const app = $('#app');
 const promptEl = $('#prompt');
 const promptText = $('#prompt-text');
 const backBtn = $('#back');
+const muteBtn = $('#mute');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PROMPT = 'Click a screen to begin';
 
@@ -351,9 +352,63 @@ function start(): void {
   }
   function unflatten(s: ScreenInfo): void {
     if (s.el.parentNode === s.holder) return;
+    if (s.el.classList.contains('full')) {
+      fitWindows(s.el, false);
+      s.el.classList.remove('full');
+      s.el.style.width = '';
+      s.el.style.height = '';
+      app.classList.remove('fs', 'fs-wide');
+    }
     s.el.classList.remove('flat');
     s.el.style.transform = '';
     s.holder.append(s.el);
+  }
+
+  /* Phones and narrow windows: a 16:9 screen would only fill a thin band of a tall
+   * viewport, with the desk and keyboard filling the rest. There the screen instead
+   * takes the whole viewport below the buttons, and its desktop is resized to match,
+   * so it reads like the desktop version at a phone's size. */
+  // Short side of the phone desktop in the screen's own CSS px: smaller = bigger text.
+  const VIRTUAL_MIN = { tall: 540, wide: 480 };
+  const compact = (): boolean => W < 900 || H < 560 || W < H;
+  const safeProbe = document.createElement('div');
+  safeProbe.className = 'safe-probe';
+  document.body.append(safeProbe);
+  function fullscreen(s: ScreenInfo, animate: boolean): void {
+    // Tall: the screen sits below the buttons. Wide (a phone on its side): there is no
+    // height to spare, so the buttons move to the bottom corners beside the dock.
+    const wide = W > H;
+    app.classList.add('fs');
+    app.classList.toggle('fs-wide', wide);
+    const safe = getComputedStyle(safeProbe);
+    const sl = parseFloat(safe.paddingLeft) || 0;
+    const sr = parseFloat(safe.paddingRight) || 0;
+    const top = wide ? parseFloat(safe.paddingTop) || 0 : Math.round(muteBtn.offsetTop + muteBtn.offsetHeight + 10);
+    const bottom = wide ? 0 : parseFloat(safe.paddingBottom) || 0;
+    const availW = Math.max(1, W - sl - sr);
+    const availH = Math.max(1, H - top - bottom);
+    const k = Math.min(1, Math.min(availW, availH) / VIRTUAL_MIN[wide ? 'wide' : 'tall']);
+    const vw = `${Math.round(availW / k)}px`;
+    const vh = `${Math.round(availH / k)}px`;
+    if (s.el.parentNode !== flatLayer) flatLayer.append(s.el);
+    s.el.classList.add('flat', 'full');
+    s.el.style.transform = `translate(${sl}px, ${top}px) scale(${k})`;
+    if (s.el.style.width !== vw || s.el.style.height !== vh) {
+      fitWindows(s.el, false);
+      s.el.style.width = vw;
+      s.el.style.height = vh;
+      fitWindows(s.el, true);
+    }
+    if (animate && !reduceMotion) {
+      s.el.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+    }
+  }
+  function place(s: ScreenInfo, arriving = false): void {
+    if (compact()) fullscreen(s, arriving);
+    else {
+      if (s.el.classList.contains('full')) unflatten(s);
+      flatten(s);
+    }
   }
 
   function leaveScreen(s: ScreenInfo): void {
@@ -470,7 +525,7 @@ function start(): void {
         tween = null;
         if (state === 'zoomed' && current) {
           current.el.style.pointerEvents = 'auto';
-          flatten(current);
+          place(current, true);
           backBtn.hidden = false;
           emit('screenchange', { name: current.name, zoomed: true });
           if (openOnArrival) emit('open-app', openOnArrival);
@@ -495,7 +550,7 @@ function start(): void {
     renderer.render(scene, camera);
     if (cameraMoving) {
       cssRenderer.render(cssScene, cssCamera);
-      if (state === 'zoomed' && !tween && current) flatten(current); // keeps it aligned after a resize
+      if (state === 'zoomed' && !tween && current) place(current); // keeps it aligned after a resize
     }
     dirty = false;
   });
