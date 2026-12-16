@@ -12,7 +12,9 @@
 .tline { display: block; }
 .tcursor { display: inline-block; width: .6em; height: 1.15em; margin-left: 1px; vertical-align: -3px; background: #8E8E93; }
 .twin.typing .tcursor { background: #E6E6E9; animation: blink 1.05s steps(1) infinite; }
-.tkeys { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; pointer-events: none; }
+/* font-size 16px: iOS zooms the page into any input with smaller text. Kept at the top of
+   the window so the browser has no reason to scroll it into view above the keyboard. */
+.tkeys { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; pointer-events: none; }
 .t-user { color: #34D399; font-weight: 600; }
 .t-path { color: #60A5FA; font-weight: 600; }
 .t-dir { color: #60A5FA; font-weight: 600; }

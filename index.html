@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Harry Vu · Software Engineer</title>
   <meta name="description" content="Portfolio of Harry Vu, software engineer.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -15,7 +15,8 @@
   <div class="app" id="app" aria-label="3D desk with a monitor and a laptop. Click a screen to look at it.">
     <canvas id="gl" aria-hidden="true"></canvas>
     <p class="prompt" id="prompt"><span id="prompt-text">Loading…</span><span class="cur" id="cursor" aria-hidden="true"></span></p>
-    <button class="back" id="back" type="button" hidden>← Back to desk</button>
+    <button class="back" id="back" type="button" hidden>← Back<span class="long"> to desk</span></button>
+    <p class="rotate-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="11" height="18" rx="2"/><path d="M19 9a6 6 0 0 1 0 8M17 17h2v-2"/></svg>Rotate your phone for a bigger view</p>
     <button class="mute" id="mute" type="button" aria-pressed="false" title="Sound on — click to mute">
       <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>

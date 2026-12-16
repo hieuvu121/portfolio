@@ -5,7 +5,7 @@ import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CONFIG } from './config';
 import { initScreens } from './screens';
-import { initWindows, fitWindows } from './windows';
+import { initWindows } from './windows';
 import { playSound } from './sound';
 import { createEffects } from './effects';
 import { initNotes } from './notes';
@@ -22,9 +22,9 @@ const app = $('#app');
 const promptEl = $('#prompt');
 const promptText = $('#prompt-text');
 const backBtn = $('#back');
-const muteBtn = $('#mute');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PROMPT = 'Click a screen to begin';
+const touch = window.matchMedia('(hover: none)').matches;
+const PROMPT = touch ? 'Tap a screen to begin' : 'Click a screen to begin';
 
 // Night from 7pm to 6am local time (or force it with ?time=night / ?time=day).
 const forced = new URLSearchParams(location.search).get('time');
@@ -112,6 +112,7 @@ function start(): void {
   const screens: ScreenMap = {};
   const wideTarget = new THREE.Vector3();
   let wideRadius = 1.4;
+  const wideBox = new THREE.Box3();
   let ready = false;
   let state: 'wide' | 'zoomed' = 'wide';
   let current: ScreenInfo | null = null;  // the screen we are zoomed into
@@ -170,6 +171,7 @@ function start(): void {
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     wideTarget.copy(sphere.center);
     wideRadius = sphere.radius * CONFIG.camera.fit;
+    wideBox.copy(box);
 
     // Key light from front-left above, shadow camera sized to the scene.
     key.position.copy(sphere.center).add(new THREE.Vector3(-2.4, 4.5, 2.2).setLength(sphere.radius * 4));
@@ -292,11 +294,28 @@ function start(): void {
   function wideDistance(): number {
     const half = THREE.MathUtils.degToRad(camera.fov / 2);
     const hHalf = Math.atan(Math.tan(half) * camera.aspect);
-    return Math.max(wideRadius / Math.sin(half), wideRadius / Math.sin(hHalf));
+    const sphereFit = Math.max(wideRadius / Math.sin(half), wideRadius / Math.sin(hHalf));
+    // On a tall (phone) screen the bounding sphere leaves the desk small in a sea of
+    // empty space, so fit the desk's actual corners to the width instead.
+    return W < H && !wideBox.isEmpty() ? Math.min(sphereFit, boxFit(Math.tan(half), Math.tan(hHalf))) : sphereFit;
+  }
+  const fwd = wideDir.clone().negate();
+  const camRight = new THREE.Vector3().crossVectors(fwd, UP).normalize();
+  const camUp = new THREE.Vector3().crossVectors(camRight, fwd);
+  const v = new THREE.Vector3();
+  function boxFit(tanV: number, tanH: number): number {
+    const m = 1.12; // breathing room around the desk
+    let d = 0;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? wideBox.max.x : wideBox.min.x, i & 2 ? wideBox.max.y : wideBox.min.y, i & 4 ? wideBox.max.z : wideBox.min.z).sub(wideTarget);
+      const along = v.dot(wideDir);
+      d = Math.max(d, along + Math.abs(v.dot(camRight)) * m / tanH, along + Math.abs(v.dot(camUp)) * m / tanV);
+    }
+    return d;
   }
   function zoomDistance(s: ScreenInfo): number {
     const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const f = CONFIG.camera.zoomFill;
+    const f = compact() ? (W < H ? 0.96 : 0.86) : CONFIG.camera.zoomFill;
     const viewH = Math.max(s.worldH / f, s.worldW / f / camera.aspect);
     return viewH / 2 / tv;
   }
@@ -351,65 +370,38 @@ function start(): void {
     if (s.el.parentNode !== flatLayer) flatLayer.append(s.el);
   }
   function unflatten(s: ScreenInfo): void {
+    app.classList.remove('fs', 'fs-wide');
     if (s.el.parentNode === s.holder) return;
-    if (s.el.classList.contains('full')) {
-      fitWindows(s.el, false);
-      s.el.classList.remove('full');
-      s.el.style.width = '';
-      s.el.style.height = '';
-      app.classList.remove('fs', 'fs-wide');
-    }
     s.el.classList.remove('flat');
     s.el.style.transform = '';
+    s.el.style.translate = '';
     s.holder.append(s.el);
   }
 
-  /* Phones and narrow windows: a 16:9 screen would only fill a thin band of a tall
-   * viewport, with the desk and keyboard filling the rest. There the screen instead
-   * takes the whole viewport below the buttons, and its desktop is resized to match,
-   * so it reads like the desktop version at a phone's size. */
-  // Short side of the phone desktop in the screen's own CSS px: smaller = bigger text.
-  const VIRTUAL_MIN = { tall: 540, wide: 480 };
+  /* Phones and narrow windows: the screen keeps its desktop layout (1280x720, landscape)
+   * and fills the width, but the room behind it fades out, so the desk and keyboard
+   * that would fill the rest of a tall viewport are not shown. */
   const compact = (): boolean => W < 900 || H < 560 || W < H;
-  const safeProbe = document.createElement('div');
-  safeProbe.className = 'safe-probe';
-  document.body.append(safeProbe);
-  function fullscreen(s: ScreenInfo, animate: boolean): void {
-    // Tall: the screen sits below the buttons. Wide (a phone on its side): there is no
-    // height to spare, so the buttons move to the bottom corners beside the dock.
-    const wide = W > H;
-    app.classList.add('fs');
-    app.classList.toggle('fs-wide', wide);
-    const safe = getComputedStyle(safeProbe);
-    const sl = parseFloat(safe.paddingLeft) || 0;
-    const sr = parseFloat(safe.paddingRight) || 0;
-    const top = wide ? parseFloat(safe.paddingTop) || 0 : Math.round(muteBtn.offsetTop + muteBtn.offsetHeight + 10);
-    const bottom = wide ? 0 : parseFloat(safe.paddingBottom) || 0;
-    const availW = Math.max(1, W - sl - sr);
-    const availH = Math.max(1, H - top - bottom);
-    const k = Math.min(1, Math.min(availW, availH) / VIRTUAL_MIN[wide ? 'wide' : 'tall']);
-    const vw = `${Math.round(availW / k)}px`;
-    const vh = `${Math.round(availH / k)}px`;
-    if (s.el.parentNode !== flatLayer) flatLayer.append(s.el);
-    s.el.classList.add('flat', 'full');
-    s.el.style.transform = `translate(${sl}px, ${top}px) scale(${k})`;
-    if (s.el.style.width !== vw || s.el.style.height !== vh) {
-      fitWindows(s.el, false);
-      s.el.style.width = vw;
-      s.el.style.height = vh;
-      fitWindows(s.el, true);
+  function place(s: ScreenInfo): void {
+    flatten(s);
+    const on = compact();
+    app.classList.toggle('fs', on);
+    app.classList.toggle('fs-wide', on && W > H);
+    // When the phone keyboard opens it covers the bottom of the page: lift the screen
+    // so its bottom stays above the keyboard (but never past the top of the view).
+    const vv = window.visualViewport;
+    let lift = 0;
+    if (on && vv && vv.height < H - 80) {
+      const r = s.el.getBoundingClientRect();
+      lift = Math.max(0, Math.min(r.bottom - (vv.offsetTop + vv.height) + 8, r.top - vv.offsetTop - 8));
     }
-    if (animate && !reduceMotion) {
-      s.el.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: 'cubic-bezier(.2, .8, .3, 1)' });
-    }
+    s.el.style.translate = lift ? `0 ${-Math.round(lift)}px` : '';
   }
-  function place(s: ScreenInfo, arriving = false): void {
-    if (compact()) fullscreen(s, arriving);
-    else {
-      if (s.el.classList.contains('full')) unflatten(s);
-      flatten(s);
-    }
-  }
+  // The keyboard opening resizes the visual viewport (not the layout one).
+  window.visualViewport?.addEventListener('resize', () => {
+    if (state === 'zoomed' && !tween && current) place(current);
+    window.scrollTo(0, 0); // undo the browser scrolling the page to the input
+  });
 
   function leaveScreen(s: ScreenInfo): void {
     unflatten(s);
@@ -525,7 +517,7 @@ function start(): void {
         tween = null;
         if (state === 'zoomed' && current) {
           current.el.style.pointerEvents = 'auto';
-          place(current, true);
+          place(current);
           backBtn.hidden = false;
           emit('screenchange', { name: current.name, zoomed: true });
           if (openOnArrival) emit('open-app', openOnArrival);

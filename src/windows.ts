@@ -83,35 +83,6 @@ export function initWindows(): void {
   document.querySelectorAll<HTMLElement>('.mac').forEach(setupScreen);
 }
 
-/** Phone view: the screen is resized to the phone, so every window is moved inside it
- *  (on a tall screen they fill it, like apps on a phone). fit=false puts back the
- *  desktop sizes. Call it again after the screen changes size. */
-export function fitWindows(screen: HTMLElement, fit: boolean): void {
-  const dock = screen.querySelector<HTMLElement>('.dock');
-  screen.querySelectorAll<HTMLElement>('.mwin[data-app]').forEach((win) => {
-    const s = win.style;
-    if (win.dataset.desk) {
-      Object.assign(s, JSON.parse(win.dataset.desk) as Partial<CSSStyleDeclaration>);
-      delete win.dataset.desk;
-    }
-    if (!fit) return;
-    win.dataset.desk = JSON.stringify({ left: s.left, top: s.top, width: s.width, height: s.height });
-    delete win.dataset.restore; // a desktop "zoomed" size means nothing here
-    const gap = 8;
-    const W = screen.offsetWidth;
-    const top = MENUBAR_H + gap;
-    const bottom = (dock?.offsetTop ?? screen.offsetHeight) - gap;
-    const maxW = W - gap * 2;
-    const maxH = bottom - top;
-    const tall = screen.offsetHeight > W;
-    const w = tall ? maxW : Math.min(parseFloat(s.width) || maxW, maxW);
-    const h = tall ? maxH : Math.min(parseFloat(s.height) || maxH, maxH);
-    const l = tall ? gap : Math.min(Math.max(gap, parseFloat(s.left) || 0), W - gap - w);
-    const t = tall ? top : Math.min(Math.max(top, parseFloat(s.top) || 0), bottom - h);
-    Object.assign(s, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` });
-  });
-}
-
 function setupScreen(screen: HTMLElement): void {
   const dock = screen.querySelector<HTMLElement>('.dock');
   const title = screen.querySelector<HTMLElement>('.mb-l b');

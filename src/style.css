@@ -389,24 +389,23 @@ body { background: var(--bg-edge); overflow: hidden; }
 .typed { white-space: pre-wrap; font-size: 16px; line-height: 1.6; }
 .doc { overflow-y: auto; }
 
-/* ---------- phone view: the zoomed screen fills the viewport (see fullscreen in main.ts) ---------- */
-.safe-probe {
-  position: fixed; visibility: hidden; pointer-events: none;
-  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-}
+/* ---------- phone view: the zoomed screen keeps its desktop layout, the room fades out ---------- */
 #gl { transition: opacity .3s ease; }
 .app.fs #gl { opacity: 0; }
-.app.fs-wide .mac.full { border-radius: 0; box-shadow: none; }
-.mac.full { border-radius: 14px 14px 0 0; box-shadow: 0 -1px 0 rgba(0, 0, 0, .08), 0 -10px 30px rgba(0, 0, 0, .12); }
-.mac.full { container-type: inline-size; }
-.mac.full .menubar, .mac.full .menubar * { white-space: nowrap; }
-@container (max-width: 760px) {
-  .mb-l > span:nth-of-type(n+4) { display: none; }      /* keep the app name + File, Edit, View */
-  #scr-laptop .mb-l > span:nth-of-type(n+3) { display: none; } /* stay clear of the notch */
+.app.fs .mac.flat { border-radius: 6px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25), 0 0 0 1px rgba(0, 0, 0, .35); }
+.rotate-hint { display: none; }
+.app.fs:not(.fs-wide) .rotate-hint {
+  display: flex; align-items: center; gap: 8px;
+  position: absolute; z-index: 3; left: 50%; transform: translateX(-50%);
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  margin: 0; padding: 8px 14px; border-radius: 999px;
+  background: rgba(28, 28, 30, .86); color: #F5F5F7; font: 500 13px/1 var(--font-sys); white-space: nowrap;
 }
+.rotate-hint svg { width: 16px; height: 16px; }
 
-/* Phone on its side: the screen takes the whole height, the buttons sit beside the dock. */
+/* Phone on its side: the screen takes the height, the buttons sit in the side gutters. */
 .app.fs-wide .back, .app.fs-wide .mute { top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-.app.fs-wide .back { left: calc(12px + env(safe-area-inset-left, 0px)); padding: 7px 10px; font-size: 12.5px; }
-.app.fs-wide .mute { right: calc(12px + env(safe-area-inset-right, 0px)); width: 32px; height: 32px; }
+.app.fs-wide .back { left: calc(10px + env(safe-area-inset-left, 0px)); padding: 7px 10px; font-size: 12.5px; }
+.app.fs-wide .back .long { display: none; }
+.app.fs-wide .mute { right: calc(10px + env(safe-area-inset-right, 0px)); width: 32px; height: 32px; }
 .app.fs-wide .mute svg { width: 17px; height: 17px; }
