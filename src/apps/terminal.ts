@@ -282,8 +282,7 @@ export function buildTerminal(rect: Rect): HTMLElement {
   win.insertAdjacentHTML('beforeend', `
     <div class="tbody">
       <div class="tout"></div>
-      <div class="tline"><span class="tprompt"></span><span class="tinput"></span><span class="tcursor"></span></div>
-      <input class="tkeys" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input">
+      <div class="tline"><span class="tprompt"></span><span class="tinput"></span><span class="tcursor"></span><input class="tkeys" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input"></div>
     </div>`);
   const body = win.querySelector<HTMLElement>('.tbody')!;
   const out = win.querySelector<HTMLElement>('.tout')!;
@@ -312,6 +311,9 @@ export function buildTerminal(rect: Rect): HTMLElement {
     promptEl.innerHTML = `${prompt(sh.cwd)} `;
     shown.textContent = keys.value;
     body.scrollTop = body.scrollHeight;
+    // Phone browsers scroll the focused input into view on their own, sometimes a
+    // frame later; pin the view to the command line again once they have.
+    requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
   }
 
   function run(line: string): void {
@@ -373,6 +375,7 @@ export function buildTerminal(rect: Rect): HTMLElement {
       const line = keys.value;
       keys.value = '';
       run(line);
+      refresh(); // jump to the new prompt now, not a frame later
     } else if (e.key === 'Tab') {
       e.preventDefault();
       complete();
