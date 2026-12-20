@@ -63,8 +63,8 @@ export const ABOUT: About = {
   skills: {
     Languages: ['Java', 'Python', 'JavaScript', 'TypeScript', 'SQL', 'HTML/CSS'],
     Frameworks: ['Spring Boot', 'Spring Cloud', 'React', 'React Native', 'NestJS', 'FastAPI'],
-    'Infrastructure & DevOps': ['Docker', 'GitHub Actions', 'AWS', 'Kafka', 'Redis', 'MySQL', 'PostgreSQL', 'Prometheus', 'Grafana'],
-    'AI & Tools': ['LangChain', 'Spring AI', 'Qdrant', 'Copilot', 'Claude', 'Cursor'],
+    'Infrastructure & DevOps': ['Docker', 'GitHub Actions', 'AWS', 'Kafka', 'Redis', 'MySQL', 'PostgreSQL', 'Protobuf', 'Prometheus', 'Grafana'],
+    'AI & Tools': ['LangChain', 'Spring AI', 'Qdrant', 'LLM Agents', 'Copilot', 'Claude', 'Cursor'],
   },
   awards: [
     {
@@ -103,10 +103,28 @@ export const EXPERIENCE: ExperienceEntry[] = [
     learned: '',
   },
   {
+    id: 'twinglobal',
+    org: 'TwinGlobal',
+    role: 'Software Engineer Intern',
+    period: 'Oct 2026 – Present',
+    location: 'Brisbane',
+    stack: ['C#/.NET', 'PostgreSQL', 'React', 'TypeScript', 'AWS'],
+    about: 'E-prescribing platform integrated with Australian health services.',
+    why: '',
+    did: [
+      'Integrated PBS Online, eRx and HI Service into an e-prescribing platform with PRODA OAuth.',
+      'Prevented duplicate PBS submissions with a filtered unique index allowing one open operation per prescription.',
+      'Built a transactional outbox committing emails atomically with business data, sent by a rate-limited worker.',
+      'Optimised audit-log queries on ~14M rows with a covering index and an indexed computed column.',
+    ],
+    results: ['No duplicate PBS submissions', 'Emails committed atomically with business data', 'Faster audit-log queries on ~14M rows'],
+    learned: '',
+  },
+  {
     id: 'ipserlab',
     org: 'IpserLab',
     role: 'Software Engineer Intern',
-    period: 'Aug 2026 – Present',
+    period: 'Aug 2026 – Nov 2026',
     location: 'USA · Remote',
     stack: ['Java', 'Spring Boot', 'PostgreSQL', 'React', 'TypeScript'],
     about: 'E-commerce product page, cart and checkout.',
