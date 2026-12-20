@@ -87,6 +87,22 @@ export const ABOUT: About = {
 
 export const EXPERIENCE: ExperienceEntry[] = [
   {
+    id: 'lps-stock',
+    org: 'LPs Stock',
+    role: 'Backend Engineer Intern',
+    period: 'Nov 2026 – Present',
+    location: '',
+    stack: ['Java', 'Spring Boot', 'Kafka', 'Redis', 'PostgreSQL'],
+    about: 'Backend for a real-time stock platform.',
+    why: '',
+    did: [
+      'Cut real-time socket payload by ~60% by switching JSON to Protobuf with hashed keys and integer prices.',
+      'Split the core API from workers and added a Redis distributed semaphore capping concurrent jobs at 20, preventing cascading OOM failures during IPO traffic spikes.',
+    ],
+    results: ['~60% smaller socket payloads', 'Concurrent jobs capped at 20', 'No cascading OOM failures during IPO spikes'],
+    learned: '',
+  },
+  {
     id: 'ipserlab',
     org: 'IpserLab',
     role: 'Software Engineer Intern',
@@ -110,14 +126,14 @@ export const EXPERIENCE: ExperienceEntry[] = [
     role: 'Research Assistant',
     period: 'Jul 2026 – Present',
     location: 'Wollongong, NSW',
-    stack: ['Static analysis', 'Semantic versioning'],
-    about: 'Research on API breaking changes and dependency management in open-source package ecosystems.',
+    stack: ['Python', 'Docker', 'LLM Agents', 'JavaParser'],
+    about: 'Research on automatically repairing Java/Maven projects broken by dependency updates, using LLM agents.',
     why: '',
     did: [
-      'Conducting a systematic literature review on API breaking changes and dependency management, surveying detection techniques and semantic versioning compliance across open-source package ecosystems.',
-      'Evaluating static analysis tooling for automated breaking-change detection to scope the gap the research will address.',
+      'Built a custom LLM agent loop repairing Java/Maven projects broken by dependency updates (BUMP: 571 updates, 153 projects) in Docker, auto-detecting cheating repairs.',
+      'Building a taxonomy of behavioral errors in test-passing repairs, using runtime snapshots to catch them.',
     ],
-    results: [],
+    results: ['BUMP benchmark: 571 updates across 153 projects', 'Cheating repairs detected automatically'],
     learned: '',
   },
 ];
